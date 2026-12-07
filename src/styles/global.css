@@ -837,3 +837,29 @@ a {
 .language-control [role='alert'] {
   flex-basis: 100%;
 }
+.customer-history {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.4rem clamp(1rem, 4vw, 3rem);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.customer-history a,
+.customer-history button {
+  padding: 0.5rem 0.75rem;
+  color: var(--accent);
+  border-radius: 0.5rem;
+}
+.customer-history a[aria-current] {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+.history-entry {
+  display: inline-flex;
+  align-items: center;
+}
+.customer-history > button:last-child {
+  margin-inline-start: auto;
+}

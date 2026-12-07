@@ -1,5 +1,6 @@
 import { translate, localize, useLocale } from '@/i18n';
-import { useEffect } from 'react';
+import { customerListUrl, RecordListHistory } from '@/features/query-history/queryHistory';
+import { useContext, useEffect } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ApiRequestError } from '@/services/apiTypes';
 import type { CustomerStatus } from './types';
@@ -26,6 +27,12 @@ export default function CustomersPage() {
   const query = useCustomers({ search, status, sort, page, pageSize: 5 }, scenario);
   const totalPages = Math.max(1, Math.ceil((query.data?.total ?? 0) / 5));
   const pageOutOfRange = query.isSuccess && !query.isPlaceholderData && page > totalPages;
+  const recordHistory = useContext(RecordListHistory);
+  useEffect(() => {
+    if (search === searchInput && !pageOutOfRange) {
+      recordHistory?.('/customers', customerListUrl(search, status, sort, page));
+    }
+  }, [recordHistory, search, searchInput, status, sort, page, pageOutOfRange]);
   useEffect(() => {
     if (!pageOutOfRange) return;
     setSearchParams(
