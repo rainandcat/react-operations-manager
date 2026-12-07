@@ -70,13 +70,15 @@ export function LoginPage() {
         <LanguageSelector />
         <p className="eyebrow">{translate('Demo access')}</p>
         <h2>{translate('Sign in')}</h2>
-        <p className="muted">{useHttp ? translate('Demo access') : translate('No real account or backend is used.')}</p>
+        <p className="muted">
+          {useHttp ? translate('Demo access') : translate('No real account or backend is used.')}
+        </p>
         <form onSubmit={handleSubmit} noValidate>
           <label htmlFor="account">{translate('Demo account')}</label>
           <input
             id="account"
             name="account"
-            type={useHttp ? "text" : "email"}
+            type={useHttp ? 'text' : 'email'}
             autoComplete="username"
             value={account}
             onChange={(event) => {
@@ -107,18 +109,22 @@ export function LoginPage() {
             {translate('Open workspace')}
           </button>
         </form>
-        {useHttp ? <p className="demo-hint">reviewer1, reviewer2, operator</p> : <div className="demo-hint">
-          <p>
-            <strong>{translate('Reviewer:')}</strong> reviewer@demo.invalid
-          </p>
-          <p>
-            <strong>{translate('Operator:')}</strong> operator@demo.invalid
-          </p>
-          <p>
-            <strong>{translate('Passcode:')}</strong>
-            {translate('demo123')}
-          </p>
-        </div>}
+        {useHttp ? (
+          <p className="demo-hint">reviewer1, reviewer2, operator</p>
+        ) : (
+          <div className="demo-hint">
+            <p>
+              <strong>{translate('Reviewer:')}</strong> reviewer@demo.invalid
+            </p>
+            <p>
+              <strong>{translate('Operator:')}</strong> operator@demo.invalid
+            </p>
+            <p>
+              <strong>{translate('Passcode:')}</strong>
+              {translate('demo123')}
+            </p>
+          </div>
+        )}
       </section>
     </main>
   );

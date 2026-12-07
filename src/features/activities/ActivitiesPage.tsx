@@ -1,6 +1,7 @@
 import { formatDate } from '@/i18n';
 import { translate, localize, useLocale } from '@/i18n';
-import { useEffect } from 'react';
+import { activityListUrl, RecordListHistory } from '@/features/query-history/queryHistory';
+import { useContext, useEffect } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ApiRequestError } from '@/services/apiTypes';
 import type { ActivityKind, ActivitySort, ActivityStatus } from './types';
@@ -23,6 +24,10 @@ export default function ActivitiesPage() {
   const query = useActivities({ kind, status, sort, page, pageSize: 5 }, scenario);
   const totalPages = Math.max(1, Math.ceil((query.data?.total ?? 0) / 5));
   const pageOutOfRange = query.isSuccess && !query.isPlaceholderData && page > totalPages;
+  const recordHistory = useContext(RecordListHistory);
+  useEffect(() => {
+    if (!pageOutOfRange) recordHistory?.('/activities', activityListUrl(kind, status, sort, page));
+  }, [recordHistory, kind, status, sort, page, pageOutOfRange]);
   useEffect(() => {
     if (!pageOutOfRange) return;
     setSearchParams(

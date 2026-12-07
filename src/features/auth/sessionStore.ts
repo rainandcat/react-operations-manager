@@ -17,8 +17,10 @@ const sessionState: StateCreator<ManagerSessionState> = (set) => ({
 
 export const useManagerSession = useHttp
   ? create(sessionState)
-  : create<ManagerSessionState>()(persist(sessionState, {
-    name: 'operations-manager-demo-session',
-    storage: createJSONStorage(() => sessionStorage),
-    partialize: (state) => ({ session: state.session })
-  }));
+  : create<ManagerSessionState>()(
+      persist(sessionState, {
+        name: 'operations-manager-demo-session',
+        storage: createJSONStorage(() => sessionStorage),
+        partialize: (state) => ({ session: state.session })
+      })
+    );
