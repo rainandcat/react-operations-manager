@@ -5,7 +5,8 @@ import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig(({ mode, command, isPreview }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_OPERATIONS_');
-  const backendMode = command === 'serve' && !isPreview && mode !== 'test' && env.VITE_OPERATIONS_API === 'true';
+  const backendMode =
+    command === 'serve' && !isPreview && mode !== 'test' && env.VITE_OPERATIONS_API === 'true';
   const pfx = process.env.OPERATIONS_DEV_TLS_PFX;
 
   if (backendMode && !pfx) {
@@ -13,15 +14,17 @@ export default defineConfig(({ mode, command, isPreview }) => {
   }
 
   return {
-    server: backendMode ? {
-      https: { pfx: readFileSync(pfx!), passphrase: process.env.OPERATIONS_DEV_TLS_PASSWORD },
-      proxy: {
-        '/api': {
-          target: env.VITE_OPERATIONS_PROXY_TARGET || 'http://127.0.0.1:5080',
-          xfwd: true
+    server: backendMode
+      ? {
+          https: { pfx: readFileSync(pfx!), passphrase: process.env.OPERATIONS_DEV_TLS_PASSWORD },
+          proxy: {
+            '/api': {
+              target: env.VITE_OPERATIONS_PROXY_TARGET || 'http://127.0.0.1:5080',
+              xfwd: true
+            }
+          }
         }
-      }
-    } : undefined,
+      : undefined,
     plugins: [react()],
     resolve: {
       alias: {

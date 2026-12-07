@@ -29,7 +29,12 @@ export function ManagerLayout() {
       try {
         await logout();
       } catch (error) {
-        if (!(error && typeof error === 'object' && 'code' in error && error.code === 'UNAUTHORIZED')) {
+        if (!(
+          error &&
+          typeof error === 'object' &&
+          'code' in error &&
+          error.code === 'UNAUTHORIZED'
+        )) {
           setLogoutError(true);
           return;
         }
@@ -87,7 +92,12 @@ export function ManagerLayout() {
           <div className="topbar-actions">
             <LanguageSelector />
             <span className="identity">{localize(session?.displayName)}</span>
-            <button className="button button-secondary" type="button" onClick={handleSignOut} disabled={loggingOut}>
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={handleSignOut}
+              disabled={loggingOut}
+            >
               {translate('Sign out')}
             </button>
           </div>
@@ -101,9 +111,9 @@ export function ManagerLayout() {
             }
           >
             <>
-            {logoutError && <p role="alert">Unable to sign out. Try again.</p>}
-            <Outlet />
-          </>
+              {logoutError && <p role="alert">Unable to sign out. Try again.</p>}
+              <Outlet />
+            </>
           </Suspense>
         </main>
       </div>

@@ -7,14 +7,19 @@
 - Follow the existing architecture and conventions.
 - Do not introduce dependencies without approval.
 
-## Development
+## Default Development Workflow
 
-1. Read the requirements and relevant code first.
-2. Create a short implementation plan.
-3. Make minimal, focused changes.
-4. Preserve existing APIs and behavior unless requested.
-5. Handle loading, error, and empty states.
-6. Never modify unrelated files.
+For every code implementation task:
+
+1. Read the requirements, the designated spec, and the relevant code.
+2. Identify affected files, dependencies, and existing changes in the working tree.
+3. Create a brief implementation plan.
+4. Make focused changes following project conventions. Preserve existing APIs and behavior unless the task changes them. Handle loading, error, and empty states where applicable.
+5. Add or update tests for changed behavior.
+6. Run `npm run verify` and any additional checks required by the spec.
+7. Fix failures caused by the changes and rerun verification under the policy below.
+8. Review the final Git diff for scope and correctness.
+9. Report acceptance results, verification commands, and remaining risks.
 
 ## Security
 
@@ -23,23 +28,24 @@
 - Do not bypass authentication or authorization.
 - Do not modify payment or security logic without approval.
 
-## Verification
+## Verification Policy
 
-- Run `npm run verify` for the Manager's type check, lint, unit tests, production build, and browser tests. The project Stop hook runs this command when Codex finishes a turn. On its first failure it requests a repair pass. If verification still fails, report the remaining failure.
-- Run lint, tests, and build when available.
-- Add or update tests for changed behavior.
-- When a check fails, diagnose the failure, fix issues caused by the change, and rerun the failed check. Repeat until it passes or further progress requires an external change.
-- After targeted checks pass, run the full verification specified for the task. If it reveals a regression, return to the fix-and-rerun loop.
-- For a pre-existing failure, report the reproduction command and evidence that it predates the change. If its cause is uncertain, report it as unresolved. Continue with independent checks.
-- Never claim tests passed unless executed.
-- Do not weaken tests to make them pass.
+- Run `npm run verify` before declaring completion. It covers type checking, lint, formatting, unit tests, the production build, and browser tests.
+- Report a check as passed only after executing it and observing success. Preserve the assertions that verify the intended behavior.
+- Diagnose a failed check, apply a targeted fix, then rerun that check. Once it passes, rerun full verification.
+- Count each attempted fix followed by a failed verification as one unsuccessful repair attempt. Stop after three unsuccessful repair attempts for the task and report the failing command, attempted fixes, and remaining blocker.
+- The project Stop hook runs verification at turn end and can request one continuation. Carry the same repair count across that continuation. If the limit has been reached, report the blocker.
+- For a pre-existing failure, provide the reproduction command and evidence that it predates the change. If the cause is uncertain, report it as unresolved.
 
-## Completion
+## Completion Policy
 
-Before reporting completion:
+A code implementation task is complete only when:
 
-1. Review the Git diff.
-2. Report each acceptance criterion with its result and supporting test or observation. Identify any unverified criterion and explain what blocked verification.
-3. Report verification commands and results.
-4. Identify remaining risks or blockers.
-5. Never commit or push without approval.
+- Every acceptance criterion is satisfied and supported by a test or observation.
+- All required verification checks pass.
+- The task's changes are confined to relevant files and preserve pre-existing work.
+- Remaining limitations are documented in the handoff.
+
+If any condition is unmet, report what remains and why.
+
+Never commit or push without approval.

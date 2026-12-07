@@ -3,7 +3,8 @@ import { httpRead, httpWrite } from '@/services/httpTransport';
 import type { MockManagerSession } from './types';
 
 export async function login(login: string, password: string) {
-  return (await httpWrite<ApiResponse<MockManagerSession>>('/session', 'POST', { login, password })).data;
+  return (await httpWrite<ApiResponse<MockManagerSession>>('/session', 'POST', { login, password }))
+    .data;
 }
 
 export async function restoreSession() {
