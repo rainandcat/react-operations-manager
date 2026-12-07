@@ -1,3 +1,5 @@
+import { useHttp } from '@/services/httpTransport';
+import { login } from './httpSession';
 import { LanguageSelector } from '@/i18n/LanguageSelector';
 import { translate, localize, useLocale } from '@/i18n';
 import { useState, type FormEvent } from 'react';
@@ -9,8 +11,9 @@ interface LoginLocationState {
 }
 export function LoginPage() {
   useLocale();
-  const [account, setAccount] = useState('reviewer@demo.invalid');
+  const [account, setAccount] = useState(useHttp ? 'reviewer1' : 'reviewer@demo.invalid');
   const [passcode, setPasscode] = useState('');
+  const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const session = useManagerSession((state) => state.session);
   const signIn = useManagerSession((state) => state.signIn);
@@ -21,8 +24,21 @@ export function LoginPage() {
       ? from
       : '/overview';
   if (session) return <Navigate to={destination} replace />;
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
+    if (useHttp) {
+      setPending(true);
+      setError('');
+      try {
+        signIn(await login(account, passcode));
+      } catch {
+        setError('Unable to sign in. Check your account and passcode.');
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
     if (!account.trim() || !passcode.trim()) {
       setError('Enter a demo account and passcode.');
       return;
@@ -54,13 +70,13 @@ export function LoginPage() {
         <LanguageSelector />
         <p className="eyebrow">{translate('Demo access')}</p>
         <h2>{translate('Sign in')}</h2>
-        <p className="muted">{translate('No real account or backend is used.')}</p>
+        <p className="muted">{useHttp ? translate('Demo access') : translate('No real account or backend is used.')}</p>
         <form onSubmit={handleSubmit} noValidate>
           <label htmlFor="account">{translate('Demo account')}</label>
           <input
             id="account"
             name="account"
-            type="email"
+            type={useHttp ? "text" : "email"}
             autoComplete="username"
             value={account}
             onChange={(event) => {
@@ -87,11 +103,11 @@ export function LoginPage() {
               {localize(error)}
             </p>
           )}
-          <button className="button button-primary" type="submit">
+          <button className="button button-primary" type="submit" disabled={pending}>
             {translate('Open workspace')}
           </button>
         </form>
-        <div className="demo-hint">
+        {useHttp ? <p className="demo-hint">reviewer1, reviewer2, operator</p> : <div className="demo-hint">
           <p>
             <strong>{translate('Reviewer:')}</strong> reviewer@demo.invalid
           </p>
@@ -102,7 +118,7 @@ export function LoginPage() {
             <strong>{translate('Passcode:')}</strong>
             {translate('demo123')}
           </p>
-        </div>
+        </div>}
       </section>
     </main>
   );

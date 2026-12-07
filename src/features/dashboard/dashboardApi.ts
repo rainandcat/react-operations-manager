@@ -1,3 +1,4 @@
+import { httpRead, useHttp } from '@/services/httpTransport';
 import type { ApiResponse } from '@/services/apiTypes';
 import { listCustomers } from '@/features/customers/customerApi';
 import { listActivities } from '@/features/activities/activityApi';
@@ -9,6 +10,7 @@ export async function getDashboard(
   signal: AbortSignal,
   includeReviews: boolean
 ): Promise<ApiResponse<DashboardData>> {
+  if (useHttp) return httpRead('/dashboard', signal);
   const [customers, activities, reviews] = await Promise.all([
     listCustomers({ sort: 'joined_oldest', page: 1, pageSize: 1 }, signal),
     listActivities({ sort: 'newest', page: 1, pageSize: 3 }, signal),

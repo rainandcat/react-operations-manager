@@ -1,3 +1,4 @@
+import { httpRead, useHttp, httpWrite } from '@/services/httpTransport';
 import { ApiRequestError, type ApiResponse } from '@/services/apiTypes';
 import { runMockRequest, type MockScenario } from '@/services/mockTransport';
 import type { ReviewCase, ReviewDecision, ReviewStatus } from './types';
@@ -53,6 +54,7 @@ export interface ReviewApi {
 }
 
 export function createReviewApi(): ReviewApi {
+  if (useHttp) return { listCases: (signal) => httpRead('/reviews', signal), decideCase: (id, decision) => httpWrite('/reviews/' + encodeURIComponent(id) + '/decision', 'POST', { decision }) };
   let cases = initialCases.map((item) => ({ ...item }));
   let updatedAt = '2026-01-15T12:00:00.000Z';
 
