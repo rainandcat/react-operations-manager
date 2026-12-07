@@ -1,3 +1,4 @@
+import { httpRead, useHttp, queryPath } from '@/services/httpTransport';
 import { ApiRequestError, type ApiResponse, type PaginatedResponse } from '@/services/apiTypes';
 import { runMockRequest, type MockScenario } from '@/services/mockTransport';
 import type { Customer, CustomerSearchParams } from './types';
@@ -66,6 +67,7 @@ export async function listCustomers(
   signal: AbortSignal,
   scenario: MockScenario = 'normal'
 ): Promise<PaginatedResponse<Customer>> {
+  if (useHttp) return httpRead(queryPath('/customers', params), signal);
   if (
     !Number.isInteger(params.page) ||
     params.page < 1 ||
@@ -105,6 +107,7 @@ export async function getCustomer(
   customerId: string,
   signal: AbortSignal
 ): Promise<ApiResponse<Customer>> {
+  if (useHttp) return httpRead('/customers/' + encodeURIComponent(customerId), signal);
   await runMockRequest(signal);
   const customer = customers.find((item) => item.id === customerId);
   if (!customer) throw new ApiRequestError('NOT_FOUND', 'This fictional customer does not exist.');

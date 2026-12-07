@@ -1,3 +1,6 @@
+import { useHttp } from '@/services/httpTransport';
+import { useManagerSession } from '@/features/auth/sessionStore';
+import { restoreSession } from '@/features/auth/httpSession';
 import { initializeLocale } from '@/i18n';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -15,6 +18,11 @@ const queryClient = new QueryClient({
 });
 async function start() {
   await initializeLocale();
+  if (useHttp) {
+    const session = await restoreSession().catch(() => null);
+    if (session) useManagerSession.getState().signIn(session);
+    else useManagerSession.getState().signOut();
+  }
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>

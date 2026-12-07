@@ -1,3 +1,4 @@
+import { useHttp } from '@/services/httpTransport';
 import { useQuery } from '@tanstack/react-query';
 import { retryMockQuery } from '@/services/queryRetry';
 import { useReviewApi } from '@/features/reviews/ReviewApiProvider';
@@ -11,6 +12,7 @@ export function useDashboard() {
   );
   return useQuery({
     queryKey: ['dashboard', canReview],
+    refetchInterval: useHttp ? 5_000 : false,
     queryFn: ({ signal }) => getDashboard(reviewApi, signal, canReview),
     retry: retryMockQuery,
     retryDelay: 0

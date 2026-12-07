@@ -1,4 +1,5 @@
-import { create } from 'zustand';
+import { useHttp } from '@/services/httpTransport';
+import { create, type StateCreator } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { MockManagerSession } from './types';
 
@@ -8,17 +9,16 @@ interface ManagerSessionState {
   signOut: () => void;
 }
 
-export const useManagerSession = create<ManagerSessionState>()(
-  persist(
-    (set) => ({
-      session: null,
-      signIn: (session) => set({ session }),
-      signOut: () => set({ session: null })
-    }),
-    {
-      name: 'operations-manager-demo-session',
-      storage: createJSONStorage(() => sessionStorage),
-      partialize: (state) => ({ session: state.session })
-    }
-  )
-);
+const sessionState: StateCreator<ManagerSessionState> = (set) => ({
+  session: null,
+  signIn: (session) => set({ session }),
+  signOut: () => set({ session: null })
+});
+
+export const useManagerSession = useHttp
+  ? create(sessionState)
+  : create<ManagerSessionState>()(persist(sessionState, {
+    name: 'operations-manager-demo-session',
+    storage: createJSONStorage(() => sessionStorage),
+    partialize: (state) => ({ session: state.session })
+  }));
