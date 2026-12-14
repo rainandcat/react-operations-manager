@@ -1,5 +1,7 @@
 # React Operations Manager
 
+[Operations Backend](https://github.com/rainandcat/operations-backend) · [React Operations Client](https://github.com/rainandcat/react-operations-client) · [HTTP integration branch](https://github.com/rainandcat/react-operations-manager/tree/integration/operations-http)
+
 A public React portfolio project for operational workflows. It is a clean-room implementation that uses only locally authored mock data.
 
 Current status: demo sign-in and protected navigation, customer and activity lists/details, a fictional dashboard snapshot, and a reviewer-only decision queue are available. Lists use URL-backed search, filters, sorting, and pagination. All data stays in a local mock API. See [Product spec](docs/PRODUCT_SPEC.md).
