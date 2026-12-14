@@ -1,8 +1,10 @@
 # React Operations Manager
 
-A public React portfolio project for operational workflows. It is a clean-room implementation that uses only locally authored mock data.
+[Operations Backend](https://github.com/rainandcat/operations-backend) · [React Operations Client](https://github.com/rainandcat/react-operations-client)
 
-Current status: demo sign-in and protected navigation, customer and activity lists/details, a fictional dashboard snapshot, and a reviewer-only decision queue are available. Lists use URL-backed search, filters, sorting, and pagination. All data stays in a local mock API. See [Product spec](docs/PRODUCT_SPEC.md).
+A public React portfolio project for operational workflows. It is a clean-room implementation that uses fictional data.
+
+Current status: demo sign-in and protected navigation, customer and activity lists/details, a fictional dashboard snapshot, and a reviewer-only decision queue are available. Lists use URL-backed search, filters, sorting, and pagination. The default demo uses a local mock API. See [Product spec](docs/PRODUCT_SPEC.md).
 
 ## Implemented scope
 
@@ -26,7 +28,7 @@ Open the local URL shown by Vite. Demo accounts: `reviewer@demo.invalid` (review
 
 In Customers, search by fictional name or ID, filter, sort, and open a detail. Activities has independent filtering, sorting, and detail views. The “Simulate service error” controls demonstrate the error state. No real network request is sent by the mock service.
 
-Dashboard links to fictional records. Reviewers can approve, request information, or reject a case after explicit confirmation. The review state resets on reload. Returning from a filtered list detail preserves the URL filters. No real network request is sent by the mock service.
+Dashboard links to fictional records. Reviewers can approve, request information, or reject a case after explicit confirmation. In mock mode, review state resets on reload. Returning from a filtered list detail preserves the URL filters. No real network request is sent by the mock service.
 
 ## Languages
 
@@ -104,4 +106,8 @@ Mobile verification uses a Chromium viewport, not a physical device or Safari.
 Static hosting must rewrite application routes to `index.html` so direct links and refreshes work.
 The local preview is available with `npm run build` followed by `npm run preview`.
 
-No real API, account, transaction, or personal data is used or accepted by this project.
+Use fictional accounts and data only. The optional HTTP adapter connects to the local Operations API.
+
+## Local API mode
+
+Set `VITE_OPERATIONS_API=true` before running the development server. Follow the [backend HTTPS setup](https://github.com/rainandcat/operations-backend#連接兩個-react-網站) for the trusted certificate and proxy. Leave the flag unset for the standalone mock demo. In API mode the two sites share SQL Server records. Review decisions persist after reload and create a notification for the affected member.

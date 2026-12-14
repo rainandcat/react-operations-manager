@@ -1,3 +1,4 @@
+import { useHttp } from '@/services/httpTransport';
 import { formatDate } from '@/i18n';
 import { translate, localize, useLocale } from '@/i18n';
 import { useState } from 'react';
@@ -32,7 +33,8 @@ export default function ReviewsPage() {
       });
       setMessage(`${result.data.id} updated to ${result.data.status.replace('_', ' ')}.`);
       setSelection(null);
-    } catch {
+    } catch (error) {
+      if (error instanceof ApiRequestError && error.code === 'CONFLICT') setSelection(null);
       setMessage('');
     }
   }
@@ -41,24 +43,28 @@ export default function ReviewsPage() {
       <header className="page-heading">
         <p className="eyebrow">{translate('04 / Review queue')}</p>
         <h1>{translate('Decisions, with context.')}</h1>
-        <p className="muted">
-          {translate(
-            'A reviewer-only demo workflow. Every case and decision is fictional and resets when the application reloads.'
-          )}
-        </p>
+        {!useHttp && (
+          <p className="muted">
+            {translate(
+              'A reviewer-only demo workflow. Every case and decision is fictional and resets when the application reloads.'
+            )}
+          </p>
+        )}
       </header>
       <section className="surface review-panel" aria-label={translate('Fictional review cases')}>
-        <div className="review-toolbar">
-          <p className="eyebrow">{translate('Queue / mock data only')}</p>
-          <label>
-            <input
-              type="checkbox"
-              checked={simulateFailure}
-              onChange={(event) => setSimulateFailure(event.target.checked)}
-            />
-            {translate('Simulate decision failure')}
-          </label>
-        </div>
+        {!useHttp && (
+          <div className="review-toolbar">
+            <p className="eyebrow">{translate('Queue / mock data only')}</p>
+            <label>
+              <input
+                type="checkbox"
+                checked={simulateFailure}
+                onChange={(event) => setSimulateFailure(event.target.checked)}
+              />
+              {translate('Simulate decision failure')}
+            </label>
+          </div>
+        )}
         {message && (
           <p className="review-success" role="status">
             {localize(message)}
@@ -68,7 +74,9 @@ export default function ReviewsPage() {
           <p className="review-error" role="alert">
             {localize(
               mutation.error instanceof ApiRequestError
-                ? mutation.error.message
+                ? mutation.error.code === 'CONFLICT'
+                  ? 'This case has already been decided.'
+                  : mutation.error.message
                 : 'An unexpected demo error occurred.'
             )}
           </p>

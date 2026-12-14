@@ -1,3 +1,4 @@
+import { useHttp } from '@/services/httpTransport';
 import { translate, localize, useLocale } from '@/i18n';
 import { customerListUrl, RecordListHistory } from '@/features/query-history/queryHistory';
 import { useContext, useEffect } from 'react';
@@ -62,11 +63,13 @@ export default function CustomersPage() {
       <header className="page-heading">
         <p className="eyebrow">{translate('02 / Customers')}</p>
         <h1>{translate('Customer directory')}</h1>
-        <p className="muted">
-          {translate(
-            'Search and filter eight fictional records. All results come from an in-browser mock service.'
-          )}
-        </p>
+        {!useHttp && (
+          <p className="muted">
+            {translate(
+              'Search and filter eight fictional records. All results come from an in-browser mock service.'
+            )}
+          </p>
+        )}
       </header>
 
       <section className="surface directory-panel" aria-label={translate('Customer results')}>
@@ -116,13 +119,15 @@ export default function CustomersPage() {
                 : `${query.data?.total ?? 0} fictional customers`
             )}
           </p>
-          <button
-            className="demo-action"
-            type="button"
-            onClick={() => updateParams('demo', scenario === 'normal' ? 'error' : '')}
-          >
-            {localize(scenario === 'normal' ? 'Simulate service error' : 'Restore service')}
-          </button>
+          {!useHttp && (
+            <button
+              className="demo-action"
+              type="button"
+              onClick={() => updateParams('demo', scenario === 'normal' ? 'error' : '')}
+            >
+              {localize(scenario === 'normal' ? 'Simulate service error' : 'Restore service')}
+            </button>
+          )}
         </div>
 
         {query.isPending && (
