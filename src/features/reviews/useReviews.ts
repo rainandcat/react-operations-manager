@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ApiRequestError } from '@/services/apiTypes';
 import type { MockScenario } from '@/services/mockTransport';
 import type { ReviewDecision } from './types';
 import { useReviewApi } from './ReviewApiProvider';
@@ -21,7 +22,8 @@ export function useReviewDecision() {
       decision: ReviewDecision;
       scenario?: MockScenario;
     }) => api.decideCase(caseId, decision, scenario),
-    onSuccess: async () => {
+    onSettled: async (_data, error) => {
+      if (error && !(error instanceof ApiRequestError && error.code === 'CONFLICT')) return;
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['reviews'] }),
         queryClient.invalidateQueries({ queryKey: ['dashboard'] })

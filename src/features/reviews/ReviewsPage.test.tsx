@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { ReviewApiProvider } from './ReviewApiProvider';
+import { ApiRequestError } from '@/services/apiTypes';
+import * as reviewApi from './reviewApi';
 import ReviewsPage from './ReviewsPage';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 function renderPage() {
   render(
@@ -42,6 +47,24 @@ describe('review queue', () => {
     );
     expect(await screen.findByText('R-1001 updated to approved.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Approve R-1001' })).toBeNull();
+  });
+
+  it('refreshes a stale pending case when another reviewer has already decided it', async () => {
+    const user = userEvent.setup();
+    const api = reviewApi.createReviewApi();
+    vi.spyOn(reviewApi, 'createReviewApi').mockReturnValue({
+      ...api,
+      async decideCase(id) {
+        await api.decideCase(id, 'reject', 'normal');
+        throw new ApiRequestError('CONFLICT', 'CONFLICT');
+      }
+    });
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Approve R-1001' }));
+    await user.click(screen.getByRole('button', { name: 'Confirm decision' }));
+    expect(await screen.findByText('This case has already been decided.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Approve R-1001' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm decision' })).toBeNull();
   });
 
   it('shows a recoverable error without changing the case', async () => {

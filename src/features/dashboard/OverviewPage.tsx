@@ -1,3 +1,4 @@
+import { useHttp } from '@/services/httpTransport';
 import { formatDate } from '@/i18n';
 import { translate, localize, useLocale } from '@/i18n';
 import { Link } from 'react-router-dom';
@@ -128,11 +129,13 @@ export default function OverviewPage() {
           </section>
         )}
       </div>
-      <section className="surface roadmap-strip">
-        <span className="eyebrow">{translate('Current release')}</span>
-        <strong>{translate('Mock data \u00B7 Dashboard and review workflow')}</strong>
-        <span>{translate('No live account or transaction data.')}</span>
-      </section>
+      {!useHttp && (
+        <section className="surface roadmap-strip">
+          <span className="eyebrow">{translate('Current release')}</span>
+          <strong>{translate('Mock data \u00B7 Dashboard and review workflow')}</strong>
+          <span>{translate('No live account or transaction data.')}</span>
+        </section>
+      )}
     </div>
   );
 }
