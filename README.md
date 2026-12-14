@@ -1,6 +1,6 @@
 # React Operations Manager
 
-[Operations Backend](https://github.com/rainandcat/operations-backend) · [React Operations Client](https://github.com/rainandcat/react-operations-client)
+[Operations Backend](https://github.com/rainandcat/operations-backend) · [React Operations Client](https://github.com/rainandcat/react-operations-client) · [HTTP integration branch](https://github.com/rainandcat/react-operations-manager/tree/integration/operations-http)
 
 A public React portfolio project for operational workflows. It is a clean-room implementation that uses fictional data.
 
