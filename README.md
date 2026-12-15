@@ -36,14 +36,14 @@ Open **Pending reviews** from Overview, choose **Approve R-1001**, then confirm 
 | [Manager](https://github.com/rainandcat/react-operations-manager) | Customer operations and reviews · 客戶查詢與審核  | [Demo login](https://react-operations-manager.vercel.app/login)                         |
 | [Backend](https://github.com/rainandcat/operations-backend)       | Review API and Worker · 審核 API 與背景服務       | [API reference](https://github.com/rainandcat/operations-backend/blob/main/docs/api.md) |
 
-| Mode · 模式             | Data source · 資料來源                                                                                                                                                |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Live market · 即時行情  | Client home reads public Binance REST and WebSocket feeds. Availability depends on connectivity. · 瀏覽器直連公開行情，受網路可用性影響。                             |
-| Fixed market · 固定行情 | Client `/?mode=demo` uses bundled fixtures. · 明確選用內建資料。                                                                                                      |
-| Standalone · 公開展示   | Each React demo uses its own fictional accounts and records. · 兩站各自模擬帳戶與業務資料。                                                                           |
-| Integrated · 本機整合   | Use both React integration branches with `VITE_OPERATIONS_API=true`, local ASP.NET Core, SQL Server and the Worker. · 兩站透過本機 API 共用資料，行情模式可獨立切換。 |
+| Mode · 模式             | Data source · 資料來源                                                                                                                                            |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live market · 即時行情  | Client home reads public Binance REST and WebSocket feeds. Availability depends on connectivity. · 瀏覽器直連公開行情，受網路可用性影響。                         |
+| Fixed market · 固定行情 | Client `/?mode=demo` uses bundled fixtures. · 明確選用內建資料。                                                                                                  |
+| Standalone · 公開展示   | Each React demo uses its own fictional accounts and records. · 兩站各自模擬帳戶與業務資料。                                                                       |
+| Integrated · 本機整合   | Run both React apps from `main` with `VITE_OPERATIONS_API=true`, local ASP.NET Core, SQL Server and the Worker. · 兩站透過本機 API 共用資料，行情模式可獨立切換。 |
 
-[Client integration branch](https://github.com/rainandcat/react-operations-client/tree/integration/operations-http) · [Manager integration branch](https://github.com/rainandcat/react-operations-manager/tree/integration/operations-http) · [Local HTTPS, proxy and walkthrough](https://github.com/rainandcat/operations-backend#%E9%80%A3%E6%8E%A5%E5%85%A9%E5%80%8B-react-%E7%B6%B2%E7%AB%99)
+[Client integration branch](https://github.com/rainandcat/react-operations-client/tree/integration/operations-http) · [Manager integration branch](https://github.com/rainandcat/react-operations-manager/tree/integration/operations-http) · [Backend HTTPS, proxy and walkthrough](https://github.com/rainandcat/operations-backend#%E9%80%A3%E6%8E%A5%E5%85%A9%E5%80%8B-react-%E7%B6%B2%E7%AB%99)
 
 ```mermaid
 flowchart LR
@@ -76,12 +76,12 @@ flowchart LR
   Store[Zustand session] --> UI
 ```
 
-| State · 狀態                      | Owner and trade-off · 歸屬與取捨                                                                                                                                                                       | Evidence · 驗證入口                                                                                                                                                         |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Search, filters, sort and page    | The URL represents the active list query. Out-of-range pages are corrected with other filters preserved.                                                                                               | [Customer query hook](src/features/customers/useCustomers.ts) · [Filter return and page correction](e2e/workflows.spec.ts#L10)                                              |
-| Return from a detail              | Router history state carries the originating list query. A direct customer or activity detail link returns to the corresponding default list.                                                          | [Customer detail](src/features/customers/CustomerDetailPage.tsx) · [Activity detail](src/features/activities/ActivityDetailPage.tsx)                                        |
-| Requested data and review refresh | TanStack Query owns the cache. Mock reads respect `AbortSignal` and retry temporary service errors. A successful decision invalidates reviews and the dashboard, which refresh when their queries run. | [Read retry policy](src/services/queryRetry.ts) · [Review hooks](src/features/reviews/useReviews.ts) · [Failure and refresh journey](e2e/workflows.spec.ts#L31)             |
-| Session and confirmation          | Zustand restores session storage on reload. The review page holds its confirmation selection locally and Cancel clears it without submitting.                                                          | [Session store](src/features/auth/sessionStore.ts) · [Operator route check](src/router/ProtectedRoute.test.tsx) · [Confirmation flow](src/features/reviews/ReviewsPage.tsx) |
+| State · 狀態                      | Owner and trade-off · 歸屬與取捨                                                                                                                                                                                                                      | Evidence · 驗證入口                                                                                                                                                         |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search, filters, sort and page    | The URL represents the active list query. Out-of-range pages are corrected with other filters preserved.                                                                                                                                              | [Customer query hook](src/features/customers/useCustomers.ts) · [Filter return and page correction](e2e/workflows.spec.ts#L10)                                              |
+| Return from a detail              | Router history state carries the originating list query. A direct customer or activity detail link returns to the corresponding default list.                                                                                                         | [Customer detail](src/features/customers/CustomerDetailPage.tsx) · [Activity detail](src/features/activities/ActivityDetailPage.tsx)                                        |
+| Requested data and review refresh | TanStack Query owns the cache. Mock reads respect `AbortSignal` and retry temporary service errors. A successful decision invalidates reviews and the dashboard. A conflict response also invalidates both queries so the UI can reload current data. | [Read retry policy](src/services/queryRetry.ts) · [Review hooks](src/features/reviews/useReviews.ts) · [Failure and refresh journey](e2e/workflows.spec.ts#L31)             |
+| Session and confirmation          | Zustand restores session storage on reload. The review page holds its confirmation selection locally and Cancel clears it without submitting.                                                                                                         | [Session store](src/features/auth/sessionStore.ts) · [Operator route check](src/router/ProtectedRoute.test.tsx) · [Confirmation flow](src/features/reviews/ReviewsPage.tsx) |
 
 The standalone mock rejects decisions against already-decided cases during the current app session. [Product spec](docs/PRODUCT_SPEC.md) covers list states and role behavior.
 
@@ -101,6 +101,14 @@ npm run dev
 ```
 
 Open the Vite URL and use one of the public demo accounts above. The **Simulate service error** control shows how list and detail views recover from mock read failures. Unexpected route or rendering errors show a recovery screen.
+
+### Local API mode · 本機 HTTP 整合
+
+Both React apps now support the HTTP adapter on `main`. After `npm ci`, start the Operations API, SQL Server and Worker. Set `VITE_OPERATIONS_API=true` for both apps, configure a trusted localhost PFX via `OPERATIONS_DEV_TLS_PFX` and `OPERATIONS_DEV_TLS_PASSWORD`, then run `npm run dev` in each app. Vite proxies `/api` to `http://127.0.0.1:5080` by default. See the [backend HTTPS and proxy setup](https://github.com/rainandcat/operations-backend#%E9%80%A3%E6%8E%A5%E5%85%A9%E5%80%8B-react-%E7%B6%B2%E7%AB%99) for the certificate and proxy details.
+
+Use the backend seed accounts in HTTP mode. A committed review decision persists across reloads and creates a notification for the affected member. Leave the flag unset for the standalone mock demo.
+
+兩站的 `main` 都支援本機 HTTP 模式。請使用後端種子帳號。審核決策重新整理後仍保留，受影響的會員會收到通知。
 
 ## Verify locally
 

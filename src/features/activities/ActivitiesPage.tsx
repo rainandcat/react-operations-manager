@@ -1,3 +1,4 @@
+import { useHttp } from '@/services/httpTransport';
 import { formatDate } from '@/i18n';
 import { translate, localize, useLocale } from '@/i18n';
 import { activityListUrl, RecordListHistory } from '@/features/query-history/queryHistory';
@@ -116,13 +117,15 @@ export default function ActivitiesPage() {
                 : `${query.data?.total ?? 0} fictional records`
             )}
           </p>
-          <button
-            className="demo-action"
-            type="button"
-            onClick={() => updateParams('demo', scenario === 'normal' ? 'error' : '')}
-          >
-            {localize(scenario === 'normal' ? 'Simulate service error' : 'Restore service')}
-          </button>
+          {!useHttp && (
+            <button
+              className="demo-action"
+              type="button"
+              onClick={() => updateParams('demo', scenario === 'normal' ? 'error' : '')}
+            >
+              {localize(scenario === 'normal' ? 'Simulate service error' : 'Restore service')}
+            </button>
+          )}
         </div>
         {query.isPending && (
           <p className="query-message" role="status">
