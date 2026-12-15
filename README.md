@@ -1,81 +1,72 @@
 # React Operations Manager
 
-[Operations Backend](https://github.com/rainandcat/operations-backend) · [React Operations Client](https://github.com/rainandcat/react-operations-client) · [HTTP integration branch](https://github.com/rainandcat/react-operations-manager/tree/integration/operations-http)
+**Operations Platform · Customer Operations & Reviews**
 
-A public React portfolio project for operational workflows. It is a clean-room implementation that uses only locally authored mock data.
+Filter customer records, inspect activity and return to the same result page. Sign in as a reviewer to decide a case and see the pending count refresh.
 
-Current status: demo sign-in and protected navigation, customer and activity lists/details, a fictional dashboard snapshot, and a reviewer-only decision queue are available. Lists use URL-backed search, filters, sorting, and pagination. All data stays in a local mock API. See [Product spec](docs/PRODUCT_SPEC.md).
+查詢客戶、核對活動、回到原篩選頁，並以審核員身分處理案件，查看待審數更新。
 
-## Implemented scope
+[Open demo](https://react-operations-manager.vercel.app/login) · [Client](https://github.com/rainandcat/react-operations-client) · [Backend](https://github.com/rainandcat/operations-backend)
 
-[Live demo on Vercel](https://react-operations-manager.vercel.app/login)
+| Role · 角色 | Public demo account     | Passcode  | Try it · 操作                                       |
+| ----------- | ----------------------- | --------- | --------------------------------------------------- |
+| Reviewer    | `reviewer@demo.invalid` | `demo123` | Preview and confirm a decision · 預覽並確認審核決策 |
+| Operator    | `operator@demo.invalid` | `demo123` | Browse customers and activity · 查詢客戶與活動      |
 
-Use the fictional reviewer or operator account listed below to explore the deployed app. Remote CI results and production browser workflows have not been verified in this documentation.
+`React` `TypeScript` `TanStack Query` `Zustand` `Playwright` · [CI workflow](.github/workflows/check.yml)
 
-- Dashboard and operational summaries
-- Customer directory and activity records
-- Review queue with simulated mutations
-- Protected routes, reviewer-only route, and mock session handling
+![Manager desktop dashboard with fictional customer, activity and pending-review counts](docs/screenshots/desktop.png)
 
-## Local development
+Open **Pending reviews** from Overview, choose **Approve R-1001**, then confirm and return to Overview to see the mock pending count decrease. The public demo uses fictional records and resets its decisions on reload.
 
-```bash
-npm ci
-npm run dev
+從總覽開啟待審清單、確認核准 R-1001，再回到總覽查看待審數。公開站使用虛構資料，重新載入會重設審核結果。
+
+<details>
+<summary>Mobile dashboard · 手機版總覽</summary>
+
+<img src="docs/screenshots/mobile.png" width="390" alt="Manager dashboard with fictional summary cards on a mobile viewport" />
+
+</details>
+
+## Operations Platform
+
+| Application                                                       | Role · 角色                                       | Explore · 入口                                                                          |
+| ----------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Client](https://github.com/rainandcat/react-operations-client)   | Market dashboard and member portal · 行情與會員站 | [Fixed data](https://react-operations-client.vercel.app/?mode=demo)                     |
+| [Manager](https://github.com/rainandcat/react-operations-manager) | Customer operations and reviews · 客戶查詢與審核  | [Demo login](https://react-operations-manager.vercel.app/login)                         |
+| [Backend](https://github.com/rainandcat/operations-backend)       | Review API and Worker · 審核 API 與背景服務       | [API reference](https://github.com/rainandcat/operations-backend/blob/main/docs/api.md) |
+
+| Mode · 模式             | Data source · 資料來源                                                                                                                                                |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live market · 即時行情  | Client home reads public Binance REST and WebSocket feeds. Availability depends on connectivity. · 瀏覽器直連公開行情，受網路可用性影響。                             |
+| Fixed market · 固定行情 | Client `/?mode=demo` uses bundled fixtures. · 明確選用內建資料。                                                                                                      |
+| Standalone · 公開展示   | Each React demo uses its own fictional accounts and records. · 兩站各自模擬帳戶與業務資料。                                                                           |
+| Integrated · 本機整合   | Use both React integration branches with `VITE_OPERATIONS_API=true`, local ASP.NET Core, SQL Server and the Worker. · 兩站透過本機 API 共用資料，行情模式可獨立切換。 |
+
+[Client integration branch](https://github.com/rainandcat/react-operations-client/tree/integration/operations-http) · [Manager integration branch](https://github.com/rainandcat/react-operations-manager/tree/integration/operations-http) · [Local HTTPS, proxy and walkthrough](https://github.com/rainandcat/operations-backend#%E9%80%A3%E6%8E%A5%E5%85%A9%E5%80%8B-react-%E7%B6%B2%E7%AB%99)
+
+```mermaid
+flowchart LR
+    C["Client · Member"] -->|Public REST / WebSocket in live mode| B["Binance"]
+    subgraph Local["Local integration"]
+        API["ASP.NET Core API"] -->|Decision + notification + Outbox event| DB[("SQL Server")]
+        W["Worker"] -->|Claim events and update pending count| DB
+    end
+    C -->|Member APIs| API
+    M["Manager · Reviewer"] -->|Staff APIs| API
 ```
 
-Open the local URL shown by Vite. Demo accounts: `reviewer@demo.invalid` (review queue access) or `operator@demo.invalid` (browse only). Both use passcode `demo123`. These are public demo strings, not real credentials. The session is stored only in browser session storage.
+Local integration only. The API commits the member notification with the decision. The Worker updates the dashboard's pending review count later.
 
-In Customers, search by fictional name or ID, filter, sort, and open a detail. Activities has independent filtering, sorting, and detail views. The “Simulate service error” controls demonstrate the error state. No real network request is sent by the mock service.
+上圖為本機整合。API 在決策交易中寫入會員通知，Worker 稍後更新儀表板的待審數。
 
-Dashboard links to fictional records. Reviewers can approve, request information, or reject a case after explicit confirmation. The review state resets on reload. Returning from a filtered list detail preserves the URL filters. No real network request is sent by the mock service.
+## Two-minute walkthrough · 兩分鐘操作
 
-## Languages
+1. Sign in as Reviewer. In **Customers**, set a status filter and sort order, open a customer and follow the link back. Compare the URL and list before and after.
+2. In **Reviews**, preview a decision for R-1001 and cancel. Turn on **Simulate decision failure**, submit, then turn the flag off and retry. Return to Overview to check the pending count.
+3. Use a separate browser session and sign in as Operator. Browse **Customers** and **Activity**, then open `/reviews` directly to see the reviewer access requirement.
 
-English is the default; Traditional Chinese (`zh-TW`) and Simplified Chinese (`zh-CN`) are available on the login page and in the workspace header. The selection is saved locally without browser-language detection. Switching preserves the session, URL filters and review state. Navigation, forms, fictional record descriptions, errors and review feedback are translated. Arabic is exclusive to Client.
-
-Source dictionaries and documented English fallback exceptions live under `src/i18n/messages/`. `scripts/build-locales.mjs` validates keys and interpolation and merges fallback text into complete dictionaries under `src/i18n/locales/`. Dynamic imports download only the chosen language; no additional English bundle is needed for fallback text. A failed switch preserves the current language and preference. Run `npm run test:i18n` to validate and regenerate dictionaries.
-
-## Quality checks
-
-Unexpected route/render failures show a safe recovery screen instead of a blank page. The demo does not expose internal error details or send them to an external service.
-
-```bash
-npm run typecheck
-npm run lint
-npm run format:check
-npm run test
-npm run build
-```
-
-## Browser verification
-
-Local verification (2026-10-12): 39 Vitest tests and 10 Chromium E2E cases passed.
-The browser cases cover five journeys at two viewport sizes, including translated review actions and single-language chunk loading.
-Type checking, lint, formatting and production build are also checked.
-
-Use Node.js 22.14 or newer in the Node 22 line. Install Chromium once, then run:
-
-```bash
-npx playwright install chromium
-npm run test:e2e
-```
-
-The script builds the production bundle; Playwright setup starts and closes an in-process preview server on port 4173.
-Five journeys run at desktop (1440 × 1000) and mobile (390 × 844) sizes.
-Each test gets a fresh browser context. Vitest only collects tests under `src/`.
-Failure traces and the HTML report stay in ignored `test-results/` and `playwright-report/` directories.
-The GitHub workflow runs unit/component checks and Chromium journeys; remote CI status must be checked after pushing.
-
-## Preview
-
-![Operational dashboard on desktop](docs/screenshots/desktop.png)
-
-<img src="docs/screenshots/mobile.png" width="390" alt="Operational dashboard on a narrow mobile viewport" />
-
-These screenshots use fictional data. Regenerate them from the review confirmation browser journey after UI changes; its output includes `overview.png` for each viewport.
-
-## Architecture and decisions
+## Engineering decisions · 工程設計
 
 ```mermaid
 flowchart LR
@@ -85,25 +76,57 @@ flowchart LR
   Store[Zustand session] --> UI
 ```
 
-- The URL owns list filters, sorting and pagination. Details preserve the originating list query through router history state.
-- TanStack Query owns request data and cache; Zustand owns browser session. Query results are not copied into Zustand.
-- Mock reads accept `AbortSignal`; cleanup cancels pending timers. Retry policy distinguishes retryable service errors from missing records.
-- Review mutations invalidate the review queue and dashboard. The mock service rejects already-decided cases to prevent duplicate changes.
-- Out-of-range pages are corrected without removing filters. Unexpected rendering failures expose recovery controls.
+| State · 狀態                      | Owner and trade-off · 歸屬與取捨                                                                                                                                                                       | Evidence · 驗證入口                                                                                                                                                         |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Search, filters, sort and page    | The URL represents the active list query. Out-of-range pages are corrected with other filters preserved.                                                                                               | [Customer query hook](src/features/customers/useCustomers.ts) · [Filter return and page correction](e2e/workflows.spec.ts#L10)                                              |
+| Return from a detail              | Router history state carries the originating list query. A direct customer or activity detail link returns to the corresponding default list.                                                          | [Customer detail](src/features/customers/CustomerDetailPage.tsx) · [Activity detail](src/features/activities/ActivityDetailPage.tsx)                                        |
+| Requested data and review refresh | TanStack Query owns the cache. Mock reads respect `AbortSignal` and retry temporary service errors. A successful decision invalidates reviews and the dashboard, which refresh when their queries run. | [Read retry policy](src/services/queryRetry.ts) · [Review hooks](src/features/reviews/useReviews.ts) · [Failure and refresh journey](e2e/workflows.spec.ts#L31)             |
+| Session and confirmation          | Zustand restores session storage on reload. The review page holds its confirmation selection locally and Cancel clears it without submitting.                                                          | [Session store](src/features/auth/sessionStore.ts) · [Operator route check](src/router/ProtectedRoute.test.tsx) · [Confirmation flow](src/features/reviews/ReviewsPage.tsx) |
 
-## Two-minute walkthrough
+The standalone mock rejects decisions against already-decided cases during the current app session. [Product spec](docs/PRODUCT_SPEC.md) covers list states and role behavior.
 
-1. Sign in as reviewer and open a filtered customer list. Open a detail and return with the filters intact.
-2. Open Review queue, simulate a decision failure, then retry successfully. Return to Overview to see the pending count update.
-3. Sign out and sign in as operator. Opening Review queue shows the access-denied page.
+## Languages
 
-## Limits and next steps
+English is the default; Traditional Chinese (`zh-TW`) and Simplified Chinese (`zh-CN`) are available on the login page and in the workspace header. The selection is saved locally without browser-language detection. Switching preserves the session, URL filters and review state. Navigation, forms, fictional record descriptions, errors and review feedback are translated. Arabic is exclusive to Client.
 
-This is a frontend demonstration. Route guards are not server authorization, and mock data is not shared between repositories.
-Review decisions reset on full reload. There is no real review backend.
-The app is deployed on Vercel. No real backend connection, token refresh or performance benchmark is claimed; production browser workflows remain unverified here.
+Source dictionaries and documented English fallback exceptions live under `src/i18n/messages/`. `scripts/build-locales.mjs` validates keys and interpolation and merges fallback text into complete dictionaries under `src/i18n/locales/`. Dynamic imports download only the chosen language; no additional English bundle is needed for fallback text. A failed switch preserves the current language and preference. Run `npm run test:i18n` to validate and regenerate dictionaries.
+
+## Run locally
+
+Use Node.js 22.14 or newer in the Node 22 line.
+
+```bash
+npm ci
+npm run dev
+```
+
+Open the Vite URL and use one of the public demo accounts above. The **Simulate service error** control shows how list and detail views recover from mock read failures. Unexpected route or rendering errors show a recovery screen.
+
+## Verify locally
+
+```bash
+npx playwright install chromium
+npm run verify
+```
+
+Historical local verification documented on 2026-10-12: 39 Vitest tests and 10 Chromium E2E cases passed.
+On 2026-12-15, `npm run verify` on `a12e050` passed 45 Vitest tests and 14 Chromium cases. The browser cases include query history, translated review actions and single-language chunk loading.
+Type checking, lint, formatting and production build are also checked.
+
+The script builds the production bundle; Playwright setup starts and closes an in-process preview server on port 4173.
+Seven journeys run at desktop (1440 × 1000) and mobile (390 × 844) sizes.
+Each test gets a fresh browser context. Vitest only collects tests under `src/`.
+Failure traces and the HTML report stay in ignored `test-results/` and `playwright-report/` directories.
+The GitHub workflow runs unit/component checks and Chromium journeys; remote CI status must be checked after pushing.
+
+The review confirmation journey writes `overview.png` for each viewport. Review their contents before replacing the gallery images.
+
+## Standalone limits
+
+Standalone role checks run in the browser. The public sites use separate mock data, and review decisions reset on full reload.
+The app is deployed on Vercel. Token refresh and performance benchmarks remain outside the demo scope.
 Mobile verification uses a Chromium viewport, not a physical device or Safari.
 Static hosting must rewrite application routes to `index.html` so direct links and refreshes work.
 The local preview is available with `npm run build` followed by `npm run preview`.
 
-No real API, account, transaction, or personal data is used or accepted by this project.
+Use fictional accounts and records in the demo.
